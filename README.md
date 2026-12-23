@@ -1,5 +1,9 @@
 # CandyPlayer
 
+<p align="center">
+  <img src="docs/preview.png" alt="CandyPlayer iOS Preview" width="100%" />
+</p>
+
 Offline iPhone music player built with React Native, Expo, and TypeScript. CandyPlayer does not use accounts or sign-in.
 
 The app opens on the CandyPlayer loading screen, plays a bubbly reveal animation, then offers ways to import music. Returning launches skip onboarding and go straight to the library.
