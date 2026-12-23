@@ -370,7 +370,7 @@ export function SplashScreen({ onRevealStart, onFinished }: SplashScreenProps) {
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.background,
+    backgroundColor: '#07060A',
     zIndex: 20,
   },
   stage: {

@@ -8,6 +8,8 @@ import { importAudioFiles, importAudioFolder } from '../audio/importAudio';
 import { PressableScale } from '../components/PressableScale';
 import { SheetModal } from '../components/SheetModal';
 import { Wordmark } from '../components/Wordmark';
+import { AmbientBackground } from '../glass/AmbientBackground';
+import { GlassSurface } from '../glass/LiquidGlass';
 import { useLibrary } from '../library/LibraryContext';
 import { colors, radii, spacing } from '../theme';
 import type { ImportOutcome } from '../types';
@@ -24,7 +26,7 @@ type ModalState =
   | null;
 
 export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps) {
-  const { tracks, addTracks } = useLibrary();
+  const { tracks, addTracks, loadDemoLibrary } = useLibrary();
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const [lastAdded, setLastAdded] = useState(0);
   const [modal, setModal] = useState<ModalState>(null);
@@ -65,6 +67,7 @@ export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps)
 
   return (
     <SafeAreaView style={styles.safe}>
+      <AmbientBackground />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -99,6 +102,36 @@ export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps)
             onPress={() => {
               void Haptics.selectionAsync();
               setModal({ kind: 'wifi' });
+            }}
+          />
+          <OptionCard
+            icon="sparkles"
+            title="Load Demo Tracks"
+            body="Add three short candy-colored songs so you can try playback immediately."
+            disabled={busy}
+            onPress={() => {
+              void (async () => {
+                if (busy) {
+                  return;
+                }
+                setBusyLabel('Preparing demo tracks…');
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                try {
+                  const added = await loadDemoLibrary();
+                  if (added === 0) {
+                    setModal({
+                      kind: 'message',
+                      title: 'Demo tracks ready',
+                      body: 'The demo songs are already in your library.',
+                    });
+                  } else {
+                    setLastAdded(added);
+                    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  }
+                } finally {
+                  setBusyLabel(null);
+                }
+              })();
             }}
           />
         </View>
@@ -197,16 +230,19 @@ function OptionCard({
       accessibilityLabel={title}
       disabled={disabled}
       onPress={onPress}
-      style={styles.card}
     >
-      <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={22} color={colors.player} />
-      </View>
-      <View style={styles.cardCopy}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        <Text style={styles.cardBody}>{body}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+      <GlassSurface style={styles.card}>
+        <View style={styles.cardInner}>
+          <View style={styles.iconWrap}>
+            <Ionicons name={icon} size={22} color={colors.player} />
+          </View>
+          <View style={styles.cardCopy}>
+            <Text style={styles.cardTitle}>{title}</Text>
+            <Text style={styles.cardBody}>{body}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </View>
+      </GlassSurface>
     </PressableScale>
   );
 }
@@ -250,13 +286,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   card: {
+    borderRadius: radii.lg,
+  },
+  cardInner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
   },
   iconWrap: {

@@ -1,21 +1,25 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LibraryProvider } from './src/library/LibraryContext';
-import { HomeScreen } from './src/screens/HomeScreen';
+import { AmbientBackground } from './src/glass/AmbientBackground';
+import { LibraryProvider, useLibrary } from './src/library/LibraryContext';
+import { PlayerProvider } from './src/player/PlayerContext';
 import { ImportScreen } from './src/screens/ImportScreen';
+import { MainShell } from './src/screens/MainShell';
 import { SplashScreen } from './src/screens/SplashScreen';
 import { colors } from './src/theme';
 
 type Route = 'import' | 'home';
 
-export default function App() {
+function AppReady() {
+  const { hydrated, onboardingComplete, completeOnboarding } = useLibrary();
   const [route, setRoute] = useState<Route>('import');
   const [importVariant, setImportVariant] = useState<'onboarding' | 'add'>('onboarding');
   const [splashMounted, setSplashMounted] = useState(true);
   const [showApp, setShowApp] = useState(false);
+  const [bootstrapped, setBootstrapped] = useState(false);
 
   const handleRevealStart = useCallback(() => {
     setShowApp(true);
@@ -26,38 +30,65 @@ export default function App() {
     setShowApp(true);
   }, []);
 
+  useEffect(() => {
+    if (!hydrated || bootstrapped) {
+      return;
+    }
+    setBootstrapped(true);
+    if (onboardingComplete) {
+      setRoute('home');
+      setImportVariant('add');
+    }
+  }, [bootstrapped, hydrated, onboardingComplete]);
+
+  return (
+    <View style={styles.root}>
+      <AmbientBackground />
+      {!hydrated ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.player} />
+        </View>
+      ) : showApp ? (
+        route === 'import' ? (
+          <ImportScreen
+            variant={importVariant}
+            onSkip={() => {
+              completeOnboarding();
+              setRoute('home');
+            }}
+            onContinue={() => {
+              completeOnboarding();
+              setRoute('home');
+            }}
+          />
+        ) : (
+          <MainShell
+            onImport={() => {
+              setImportVariant('add');
+              setRoute('import');
+            }}
+          />
+        )
+      ) : (
+        <View style={styles.root} />
+      )}
+
+      {splashMounted ? (
+        <SplashScreen onRevealStart={handleRevealStart} onFinished={handleSplashFinished} />
+      ) : null}
+
+      <StatusBar style="light" />
+    </View>
+  );
+}
+
+export default function App() {
   return (
     <SafeAreaProvider>
       <LibraryProvider>
-        <View style={styles.root}>
-          {showApp ? (
-            route === 'import' ? (
-              <ImportScreen
-                variant={importVariant}
-                onSkip={() => setRoute('home')}
-                onContinue={() => setRoute('home')}
-              />
-            ) : (
-              <HomeScreen
-                onImport={() => {
-                  setImportVariant('add');
-                  setRoute('import');
-                }}
-              />
-            )
-          ) : (
-            <View style={styles.root} />
-          )}
-
-          {splashMounted ? (
-            <SplashScreen
-              onRevealStart={handleRevealStart}
-              onFinished={handleSplashFinished}
-            />
-          ) : null}
-
-          <StatusBar style="light" />
-        </View>
+        <PlayerProvider>
+          <AppReady />
+        </PlayerProvider>
       </LibraryProvider>
     </SafeAreaProvider>
   );
@@ -67,5 +98,10 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

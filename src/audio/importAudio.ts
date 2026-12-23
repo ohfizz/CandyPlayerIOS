@@ -1,15 +1,17 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory } from 'expo-file-system';
 import { Platform } from 'react-native';
 
+import { persistFromUri } from '../storage/files';
 import type { ImportOutcome, Track } from '../types';
 import {
   AUDIO_PICKER_TYPES,
+  createId,
   formatFromFileName,
   isAudioFileName,
-  sanitizeFileName,
-  titleFromFileName,
 } from './formats';
+import { readTrackMetadata } from './metadata';
+import { probeDuration } from './probe';
 
 type PickedAudio = {
   name: string;
@@ -18,57 +20,29 @@ type PickedAudio = {
   mimeType?: string | null;
 };
 
-function createTrackId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 function isCancelError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /cancel/i.test(message);
 }
 
-function ensureLibraryDirectory(): Directory | null {
-  if (Platform.OS === 'web') {
-    return null;
-  }
-
-  const directory = new Directory(Paths.document, 'library');
-  if (!directory.exists) {
-    directory.create({ intermediates: true, idempotent: true });
-  }
-  return directory;
-}
-
 async function persistPickedFile(picked: PickedAudio): Promise<Track> {
-  const format = formatFromFileName(picked.name, picked.mimeType);
-  const title = titleFromFileName(picked.name);
-  let uri = picked.uri;
-  let size = picked.size;
-
-  const library = ensureLibraryDirectory();
-  if (library) {
-    try {
-      const destination = new File(
-        library,
-        `${createTrackId()}-${sanitizeFileName(picked.name)}`,
-      );
-      const source = new File(picked.uri);
-      await source.copy(destination);
-      uri = destination.uri;
-      size = destination.size ?? size;
-    } catch {
-      // Keep the picker URI if a durable copy is unavailable in this runtime.
-    }
-  }
+  const id = createId('trk');
+  const stored = await persistFromUri(id, picked.name, picked.uri);
+  const metadata = await readTrackMetadata(stored.uri, picked.name);
+  const duration = await probeDuration(stored.uri);
 
   return {
-    id: createTrackId(),
-    title,
+    id,
+    title: metadata.title,
+    artist: metadata.artist,
+    album: metadata.album,
     fileName: picked.name,
-    uri,
-    format,
-    size,
+    uri: stored.uri,
+    format: formatFromFileName(picked.name, picked.mimeType),
+    size: stored.size ?? picked.size,
+    duration,
     importedAt: Date.now(),
+    artworkSeed: `${picked.name}:${picked.size ?? 0}:${metadata.title}`,
   };
 }
 
@@ -126,19 +100,23 @@ export async function importAudioFiles(multiple = true): Promise<ImportOutcome> 
   }
 }
 
-function collectAudioFiles(directory: Directory, depth = 0): File[] {
+function collectAudioFiles(directory: Directory, depth = 0): { name: string; uri: string; size: number | null }[] {
   if (depth > 8) {
     return [];
   }
 
-  const found: File[] = [];
+  const found: { name: string; uri: string; size: number | null }[] = [];
   for (const item of directory.list()) {
     if (item instanceof Directory) {
       found.push(...collectAudioFiles(item, depth + 1));
       continue;
     }
     if (isAudioFileName(item.name)) {
-      found.push(item);
+      found.push({
+        name: item.name,
+        uri: item.uri,
+        size: item.size ?? null,
+      });
     }
   }
   return found;
@@ -231,13 +209,7 @@ export async function importAudioFolder(): Promise<ImportOutcome> {
       };
     }
 
-    return tracksFromPicked(
-      audioFiles.map((file) => ({
-        name: file.name,
-        uri: file.uri,
-        size: file.size ?? null,
-      })),
-    );
+    return tracksFromPicked(audioFiles);
   } catch (error) {
     if (isCancelError(error)) {
       return { status: 'cancelled' };
