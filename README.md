@@ -68,4 +68,4 @@ EAS Build runs in the cloud, so a Mac is not required. Apple Developer Program m
 
 ## Project status
 
-Milestone 1 includes offline playback, library persistence, playlists, favorites, search, a floating Liquid Glass mini-player and tab bar, and an initial Now Playing sheet.
+Milestone 1 includes offline playback, library persistence, playlists, favorites, search, a clean mini-player, native iOS tabs, and an initial Now Playing sheet.

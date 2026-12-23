@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   rowActive: {
-    backgroundColor: 'rgba(255,79,163,0.08)',
+    backgroundColor: colors.playerSoft,
     borderRadius: 16,
   },
   playTarget: {
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   titleActive: {
-    color: colors.playerBright,
+    color: colors.player,
   },
   meta: {
     color: colors.muted,

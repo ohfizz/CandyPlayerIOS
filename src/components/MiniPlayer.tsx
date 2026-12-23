@@ -1,15 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
+import { GlassView } from 'expo-glass-effect';
 import * as Haptics from 'expo-haptics';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GlassSurface } from '../glass/LiquidGlass';
+import { canUseLiquidGlass } from '../glass/canUseLiquidGlass';
+import { useNowPlayingUi } from '../player/NowPlayingUi';
 import { usePlayer } from '../player/PlayerContext';
 import { colors, layout } from '../theme';
 import { Equalizer } from './Equalizer';
 import { TrackArtwork } from './TrackArtwork';
 
-export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
+export function MiniPlayer() {
+  const { open } = useNowPlayingUi();
   const { currentTrack, isPlaying, position, duration, toggle, next } = usePlayer();
+  const nativeGlass = canUseLiquidGlass();
 
   if (!currentTrack) {
     return null;
@@ -17,19 +21,19 @@ export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
 
   const progress = duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0;
 
-  return (
-    <GlassSurface interactive style={styles.shell}>
+  const body = (
+    <>
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Open now playing"
           onPress={() => {
             void Haptics.selectionAsync();
-            onOpen();
+            open();
           }}
           style={styles.openTarget}
         >
-          <TrackArtwork seed={currentTrack.artworkSeed} size={46} radius={13} />
+          <TrackArtwork seed={currentTrack.artworkSeed} size={44} radius={12} />
           <View style={styles.copy}>
             <Text style={styles.title} numberOfLines={1}>
               {currentTrack.title}
@@ -68,15 +72,31 @@ export function MiniPlayer({ onOpen }: { onOpen: () => void }) {
       <View style={styles.progressTrack}>
         <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
       </View>
-    </GlassSurface>
+    </>
   );
+
+  if (nativeGlass) {
+    return (
+      <GlassView style={styles.shell} glassEffectStyle="regular" colorScheme="dark" isInteractive>
+        {body}
+      </GlassView>
+    );
+  }
+
+  return <View style={[styles.shell, styles.solid]}>{body}</View>;
 }
 
 const styles = StyleSheet.create({
   shell: {
     height: layout.miniPlayerHeight,
-    borderRadius: 24,
+    borderRadius: 20,
     marginHorizontal: 14,
+    overflow: 'hidden',
+  },
+  solid: {
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   row: {
     flex: 1,
@@ -84,7 +104,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 12,
-    paddingBottom: 4,
+    paddingTop: 8,
+    paddingBottom: 12,
   },
   openTarget: {
     flex: 1,
@@ -114,14 +135,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.08)',
   },
   progressTrack: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 7,
     height: 3,
-    borderRadius: 99,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    overflow: 'hidden',
+    backgroundColor: 'rgba(255,255,255,0.10)',
   },
   progressFill: {
     height: '100%',

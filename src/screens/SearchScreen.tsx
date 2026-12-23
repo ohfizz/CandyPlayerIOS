@@ -4,7 +4,6 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { TrackOptionsSheet } from '../components/TrackOptionsSheet';
 import { TrackRow } from '../components/TrackRow';
-import { GlassSurface } from '../glass/LiquidGlass';
 import { useLibrary } from '../library/LibraryContext';
 import { colors, spacing } from '../theme';
 import type { Track } from '../types';
@@ -38,19 +37,17 @@ export function SearchScreen({
   return (
     <View style={styles.root}>
       <Text style={styles.title}>Search</Text>
-      <GlassSurface style={styles.searchBar}>
-        <View style={styles.searchInner}>
-          <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Songs, artists, albums, playlists"
-            placeholderTextColor={colors.faint}
-            style={styles.input}
-            autoCorrect={false}
-          />
-        </View>
-      </GlassSurface>
+      <View style={styles.searchBar}>
+        <Ionicons name="search" size={18} color={colors.muted} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Songs, artists, albums, playlists"
+          placeholderTextColor={colors.faint}
+          style={styles.input}
+          autoCorrect={false}
+        />
+      </View>
 
       <FlatList
         data={songHits}
@@ -91,7 +88,7 @@ export function SearchScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingTop: spacing.md },
+  root: { flex: 1, paddingTop: spacing.md, backgroundColor: colors.background },
   title: {
     color: colors.text,
     fontSize: 32,
@@ -102,11 +99,12 @@ const styles = StyleSheet.create({
   searchBar: {
     marginHorizontal: spacing.lg,
     marginBottom: 14,
-    borderRadius: 18,
-  },
-  searchInner: {
     minHeight: 48,
     paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,

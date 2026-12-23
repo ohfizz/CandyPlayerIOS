@@ -6,7 +6,7 @@ import { SheetModal } from '../components/SheetModal';
 import { TrackArtwork } from '../components/TrackArtwork';
 import { TrackOptionsSheet } from '../components/TrackOptionsSheet';
 import { TrackRow } from '../components/TrackRow';
-import { GlassButton } from '../glass/LiquidGlass';
+import { PrimaryButton, SecondaryButton } from '../components/Buttons';
 import { useLibrary } from '../library/LibraryContext';
 import { usePlayer } from '../player/PlayerContext';
 import { colors, spacing } from '../theme';
@@ -77,12 +77,14 @@ export function PlaylistDetailScreen({
           {collection.length} {collection.length === 1 ? 'song' : 'songs'}
         </Text>
         <View style={styles.actions}>
-          <GlassButton onPress={() => playTracks(collection, collection[0]?.id, false)}>
-            <Text style={styles.actionLabel}>Play</Text>
-          </GlassButton>
-          <GlassButton onPress={() => playTracks(collection, undefined, true)}>
-            <Text style={styles.actionLabel}>Shuffle</Text>
-          </GlassButton>
+          <PrimaryButton
+            label="Play"
+            onPress={() => playTracks(collection, collection[0]?.id, false)}
+          />
+          <SecondaryButton
+            label="Shuffle"
+            onPress={() => playTracks(collection, undefined, true)}
+          />
         </View>
         {playlist ? (
           <View style={styles.manage}>
@@ -149,7 +151,7 @@ export function PlaylistDetailScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingTop: spacing.sm },
+  root: { flex: 1, paddingTop: spacing.sm, backgroundColor: colors.background },
   back: {
     flexDirection: 'row',
     alignItems: 'center',

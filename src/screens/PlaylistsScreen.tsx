@@ -4,7 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-na
 
 import { SheetModal } from '../components/SheetModal';
 import { TrackArtwork } from '../components/TrackArtwork';
-import { GlassButton } from '../glass/LiquidGlass';
+import { PrimaryButton } from '../components/Buttons';
 import { useLibrary } from '../library/LibraryContext';
 import { colors, spacing } from '../theme';
 import type { Track } from '../types';
@@ -42,9 +42,7 @@ export function PlaylistsScreen({
           <Text style={styles.title}>Playlists</Text>
           <Text style={styles.subtitle}>Custom mixes and smart collections.</Text>
         </View>
-        <GlassButton onPress={() => setCreating(true)}>
-          <Text style={styles.newLabel}>New</Text>
-        </GlassButton>
+        <PrimaryButton label="New" onPress={() => setCreating(true)} />
       </View>
 
       <FlatList
@@ -139,7 +137,7 @@ function SmartCard({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingTop: spacing.md },
+  root: { flex: 1, paddingTop: spacing.md, backgroundColor: colors.background },
   header: {
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',

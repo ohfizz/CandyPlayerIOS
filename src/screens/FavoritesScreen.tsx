@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { TrackOptionsSheet } from '../components/TrackOptionsSheet';
 import { TrackRow } from '../components/TrackRow';
-import { GlassButton } from '../glass/LiquidGlass';
+import { PrimaryButton } from '../components/Buttons';
 import { useLibrary } from '../library/LibraryContext';
 import { usePlayer } from '../player/PlayerContext';
 import { colors, spacing } from '../theme';
@@ -27,12 +27,11 @@ export function FavoritesScreen({ bottomInset }: { bottomInset: number }) {
       <Text style={styles.title}>Favorites</Text>
       <Text style={styles.subtitle}>Songs you heart stay collected here.</Text>
       {favorites.length > 0 ? (
-        <GlassButton
+        <PrimaryButton
+          label="Shuffle All"
           onPress={() => playTracks(favorites, undefined, true)}
           style={styles.shuffle}
-        >
-          <Text style={styles.shuffleLabel}>Shuffle All</Text>
-        </GlassButton>
+        />
       ) : null}
 
       {favorites.length === 0 ? (
@@ -57,7 +56,7 @@ export function FavoritesScreen({ bottomInset }: { bottomInset: number }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingTop: spacing.md },
+  root: { flex: 1, paddingTop: spacing.md, backgroundColor: colors.background },
   title: {
     color: colors.text,
     fontSize: 32,

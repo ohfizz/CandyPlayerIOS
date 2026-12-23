@@ -2,7 +2,6 @@ import { type ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GlassSurface } from '../glass/LiquidGlass';
 import { colors, radii, spacing } from '../theme';
 import { PressableScale } from './PressableScale';
 
@@ -35,7 +34,7 @@ export function SheetModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Dismiss" />
-        <GlassSurface style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+        <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
           {body ? <Text style={styles.body}>{body}</Text> : null}
@@ -64,7 +63,7 @@ export function SheetModal({
               ))}
             </View>
           ) : null}
-        </GlassSurface>
+        </View>
       </View>
     </Modal>
   );
@@ -77,12 +76,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.overlay,
   },
   sheet: {
+    backgroundColor: colors.surfaceRaised,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
     gap: spacing.sm,
   },
   handle: {
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 5,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(255,255,255,0.28)',
+    backgroundColor: colors.border,
     marginBottom: spacing.sm,
   },
   title: {
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.player,
   },
   secondary: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
   },

@@ -1,10 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AmbientBackground } from '../glass/AmbientBackground';
-import { GlassButton, GlassSurface } from '../glass/LiquidGlass';
 import { useLibrary } from '../library/LibraryContext';
 import { usePlayer } from '../player/PlayerContext';
 import { colors, spacing } from '../theme';
@@ -53,9 +51,13 @@ export function NowPlayingSheet({
   const repeatIcon = repeat === 'one' ? 'repeat' : 'repeat';
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
+      onRequestClose={onClose}
+    >
       <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
-        <AmbientBackground />
         <View style={styles.topBar}>
           <Pressable onPress={onClose} style={styles.iconBtn} accessibilityLabel="Close now playing">
             <Ionicons name="chevron-down" size={24} color={colors.text} />
@@ -128,7 +130,7 @@ export function NowPlayingSheet({
 
           <View style={styles.speeds}>
             {SPEEDS.map((value) => (
-              <GlassButton
+              <Pressable
                 key={value}
                 onPress={() => setSpeed(value)}
                 style={[styles.speedBtn, speed === value && styles.speedActive]}
@@ -136,11 +138,11 @@ export function NowPlayingSheet({
                 <Text style={[styles.speedLabel, speed === value && styles.speedLabelActive]}>
                   {value}x
                 </Text>
-              </GlassButton>
+              </Pressable>
             ))}
           </View>
 
-          <GlassSurface style={styles.queueCard} padded>
+          <View style={styles.queueCard}>
             <View style={styles.queueHeader}>
               <Text style={styles.queueTitle}>Up Next</Text>
               <Pressable onPress={clearQueue}>
@@ -180,7 +182,7 @@ export function NowPlayingSheet({
                 </Pressable>
               </View>
             ))}
-          </GlassSurface>
+          </View>
         </ScrollView>
       </View>
     </Modal>
@@ -272,8 +274,15 @@ const styles = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: 10,
     flex: 1,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   speedActive: {
+    backgroundColor: colors.player,
     borderColor: colors.player,
   },
   speedLabel: {
@@ -282,11 +291,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   speedLabelActive: {
-    color: colors.text,
+    color: colors.background,
   },
   queueCard: {
     marginTop: 8,
     borderRadius: 22,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
   },
   queueHeader: {
     flexDirection: 'row',
@@ -299,7 +312,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   clear: {
-    color: colors.playerBright,
+    color: colors.player,
     fontWeight: '700',
   },
   queueRow: {
@@ -322,6 +335,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   queueActive: {
-    color: colors.playerBright,
+    color: colors.player,
   },
 });

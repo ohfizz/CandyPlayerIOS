@@ -6,20 +6,19 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#07060A",
+    "scheme": "candyplayer",
+    "backgroundColor": "#0B0A10",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.candyplayer.app",
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": false,
-        "UIBackgroundModes": [
-          "audio"
-        ]
+        "UIBackgroundModes": ["audio"]
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#07060A",
+        "backgroundColor": "#0B0A10",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -33,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#07060A",
+          "backgroundColor": "#0B0A10",
           "image": "./assets/splash-icon.png",
           "imageWidth": 180
         }
@@ -47,7 +46,8 @@
           "enableBackgroundRecording": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-router"
     ]
   }
 }

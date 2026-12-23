@@ -8,8 +8,6 @@ import { importAudioFiles, importAudioFolder } from '../audio/importAudio';
 import { PressableScale } from '../components/PressableScale';
 import { SheetModal } from '../components/SheetModal';
 import { Wordmark } from '../components/Wordmark';
-import { AmbientBackground } from '../glass/AmbientBackground';
-import { GlassSurface } from '../glass/LiquidGlass';
 import { useLibrary } from '../library/LibraryContext';
 import { colors, radii, spacing } from '../theme';
 import type { ImportOutcome } from '../types';
@@ -67,7 +65,6 @@ export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps)
 
   return (
     <SafeAreaView style={styles.safe}>
-      <AmbientBackground />
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -231,7 +228,7 @@ function OptionCard({
       disabled={disabled}
       onPress={onPress}
     >
-      <GlassSurface style={styles.card}>
+      <View style={styles.card}>
         <View style={styles.cardInner}>
           <View style={styles.iconWrap}>
             <Ionicons name={icon} size={22} color={colors.player} />
@@ -242,7 +239,7 @@ function OptionCard({
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.faint} />
         </View>
-      </GlassSurface>
+      </View>
     </PressableScale>
   );
 }
@@ -286,7 +283,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   card: {
+    backgroundColor: colors.surface,
     borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   cardInner: {
     flexDirection: 'row',

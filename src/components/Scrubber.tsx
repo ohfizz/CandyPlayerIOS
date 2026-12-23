@@ -81,6 +81,10 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 99,
     backgroundColor: colors.player,
+    shadowColor: colors.player,
+    shadowOpacity: 0.45,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
   },
   thumb: {
     position: 'absolute',

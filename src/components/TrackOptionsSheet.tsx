@@ -142,7 +142,7 @@ function Option({
 }) {
   return (
     <Pressable onPress={onPress} style={styles.option}>
-      <Ionicons name={icon} size={18} color={danger ? colors.danger : colors.playerBright} />
+      <Ionicons name={icon} size={18} color={danger ? colors.danger : colors.player} />
       <Text style={[styles.optionLabel, danger && { color: colors.danger }]}>{label}</Text>
     </Pressable>
   );

@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { GlassButton, GlassPill } from '../glass/LiquidGlass';
-import { useLibrary } from '../library/LibraryContext';
-import { usePlayer } from '../player/PlayerContext';
+import { ImportChip, PrimaryButton, SecondaryButton } from '../components/Buttons';
 import { TrackOptionsSheet } from '../components/TrackOptionsSheet';
 import { TrackRow } from '../components/TrackRow';
 import { Wordmark } from '../components/Wordmark';
+import { useLibrary } from '../library/LibraryContext';
+import { usePlayer } from '../player/PlayerContext';
 import { colors, spacing } from '../theme';
 import type { LibraryFilter, LibrarySort, Track } from '../types';
 
@@ -83,46 +83,34 @@ export function LibraryScreen({
     <View style={styles.root}>
       <View style={styles.header}>
         <Wordmark size={26} />
-        <GlassPill onPress={onImport} accessibilityLabel="Import music" style={styles.importPill}>
-          <View style={styles.importInner}>
-            <Ionicons name="add" size={16} color={colors.text} />
-            <Text style={styles.importLabel}>Import</Text>
-          </View>
-        </GlassPill>
+        <ImportChip onPress={onImport} />
       </View>
 
       {tracks.length === 0 ? (
         <View style={styles.empty}>
-          <View style={styles.emptyBubble}>
+          <View style={styles.emptyIcon}>
             <Ionicons name="musical-notes" size={34} color={colors.player} />
           </View>
           <Text style={styles.emptyTitle}>No songs yet</Text>
           <Text style={styles.emptyBody}>
-            Import MP3, M4A, WAV, or FLAC files, or load demo tracks to try playback right away.
+            Import music from Files, iCloud Drive, or a folder whenever you are ready.
           </Text>
-          <GlassButton onPress={onImport} style={styles.emptyPrimary}>
-            <Text style={styles.emptyPrimaryLabel}>Import music</Text>
-          </GlassButton>
-          <Pressable
-            onPress={() => {
-              void loadDemoLibrary();
-            }}
-          >
+          <PrimaryButton label="Import music" onPress={onImport} style={styles.emptyPrimary} />
+          <Pressable onPress={() => void loadDemoLibrary()}>
             <Text style={styles.demoLink}>Load Demo Tracks</Text>
           </Pressable>
         </View>
       ) : (
         <>
           <View style={styles.actions}>
-            <GlassButton onPress={() => playTracks(visible, visible[0]?.id, false)} style={styles.actionBtn}>
-              <Text style={styles.actionLabel}>Play All</Text>
-            </GlassButton>
-            <GlassButton onPress={() => playTracks(visible, undefined, true)} style={styles.actionBtn}>
-              <Text style={styles.actionLabel}>Shuffle</Text>
-            </GlassButton>
-            <GlassPill onPress={() => setSortOpen((open) => !open)} style={styles.sortPill}>
+            <PrimaryButton
+              label="Play All"
+              onPress={() => playTracks(visible, visible[0]?.id, false)}
+            />
+            <SecondaryButton label="Shuffle" onPress={() => playTracks(visible, undefined, true)} />
+            <Pressable onPress={() => setSortOpen((open) => !open)} style={styles.sortBtn}>
               <Text style={styles.sortLabel}>{SORTS.find((item) => item.key === sort)?.label}</Text>
-            </GlassPill>
+            </Pressable>
           </View>
 
           {sortOpen ? (
@@ -150,18 +138,19 @@ export function LibraryScreen({
             contentContainerStyle={styles.chips}
           >
             {FILTERS.map((item) => (
-              <GlassPill
+              <Pressable
                 key={item.key}
                 onPress={() => {
                   setFilter(item.key);
                   setGroup(null);
                 }}
-                style={[styles.chip, filter === item.key && styles.chipActive]}
+                style={styles.chip}
               >
                 <Text style={[styles.chipLabel, filter === item.key && styles.chipLabelActive]}>
                   {item.label}
                 </Text>
-              </GlassPill>
+                {filter === item.key ? <View style={styles.chipUnderline} /> : null}
+              </Pressable>
             ))}
           </ScrollView>
 
@@ -187,7 +176,7 @@ export function LibraryScreen({
               ListHeaderComponent={
                 group ? (
                   <Pressable onPress={() => setGroup(null)} style={styles.backGroup}>
-                    <Ionicons name="chevron-back" size={16} color={colors.playerBright} />
+                    <Ionicons name="chevron-back" size={16} color={colors.player} />
                     <Text style={styles.backGroupLabel}>{group}</Text>
                   </Pressable>
                 ) : (
@@ -210,7 +199,7 @@ export function LibraryScreen({
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: colors.background },
   header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
@@ -219,40 +208,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  importPill: {
-    minHeight: 36,
-  },
-  importInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  importLabel: {
-    color: colors.text,
-    fontWeight: '800',
-    fontSize: 14,
-  },
   actions: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 8,
     paddingHorizontal: spacing.lg,
-    marginBottom: 10,
+    marginBottom: 8,
   },
-  actionBtn: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-  },
-  actionLabel: {
-    color: colors.text,
-    fontWeight: '800',
-  },
-  sortPill: {
+  sortBtn: {
     marginLeft: 'auto',
+    paddingVertical: 8,
   },
   sortLabel: {
     color: colors.muted,
     fontWeight: '700',
-    fontSize: 12,
+    fontSize: 13,
   },
   sortMenu: {
     marginHorizontal: spacing.lg,
@@ -264,7 +234,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sortOptionActive: {
-    color: colors.playerBright,
+    color: colors.player,
   },
   chipsScroll: {
     flexGrow: 0,
@@ -272,23 +242,26 @@ const styles = StyleSheet.create({
   },
   chips: {
     paddingHorizontal: spacing.lg,
-    gap: 8,
-    paddingBottom: 10,
+    gap: 18,
+    paddingBottom: 12,
     alignItems: 'center',
   },
   chip: {
-    minHeight: 34,
-  },
-  chipActive: {
-    borderColor: colors.player,
+    paddingBottom: 6,
   },
   chipLabel: {
     color: colors.muted,
     fontWeight: '700',
-    fontSize: 13,
+    fontSize: 14,
   },
   chipLabelActive: {
     color: colors.text,
+  },
+  chipUnderline: {
+    marginTop: 6,
+    height: 2,
+    borderRadius: 2,
+    backgroundColor: colors.player,
   },
   count: {
     color: colors.faint,
@@ -305,7 +278,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     gap: spacing.sm,
   },
-  emptyBubble: {
+  emptyIcon: {
     width: 88,
     height: 88,
     borderRadius: 44,
@@ -328,16 +301,11 @@ const styles = StyleSheet.create({
   },
   emptyPrimary: {
     marginTop: spacing.md,
-    backgroundColor: colors.player,
-  },
-  emptyPrimaryLabel: {
-    color: colors.background,
-    fontWeight: '800',
-    fontSize: 16,
+    minWidth: 180,
   },
   demoLink: {
     marginTop: 8,
-    color: colors.playerBright,
+    color: colors.player,
     fontWeight: '700',
     fontSize: 15,
   },
@@ -362,7 +330,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   backGroupLabel: {
-    color: colors.playerBright,
+    color: colors.player,
     fontWeight: '700',
   },
 });
