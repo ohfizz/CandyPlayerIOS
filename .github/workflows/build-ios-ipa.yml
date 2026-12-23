@@ -1,0 +1,151 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    name: Build CandyPlayer.ipa
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Generate iOS native project
+        env:
+          CI: 1
+        run: npx expo prebuild --platform ios --clean --non-interactive
+
+      - name: Install CocoaPods
+        working-directory: ios
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
+        run: pod install
+
+      - name: Build unsigned Release app
+        run: |
+          set -euo pipefail
+
+          WORKSPACE=""
+          while IFS= read -r candidate; do
+            WORKSPACE="${candidate}"
+            break
+          done < <(find ios -maxdepth 1 -name '*.xcworkspace' -print)
+          if [ -z "${WORKSPACE}" ]; then
+            echo "No .xcworkspace found in ios/"
+            ls -la ios
+            exit 1
+          fi
+          echo "Using workspace: ${WORKSPACE}"
+
+          SCHEME="$(
+            WORKSPACE="${WORKSPACE}" python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import sys
+
+          workspace = os.environ["WORKSPACE"]
+          output = subprocess.check_output(
+              ["xcodebuild", "-workspace", workspace, "-list", "-json"],
+              text=True,
+          )
+          start = output.find("{")
+          if start < 0:
+              sys.stderr.write(output)
+              sys.exit("xcodebuild -list did not return JSON")
+          data = json.loads(output[start:])
+          schemes = (
+              data.get("workspace", {}).get("schemes")
+              or data.get("project", {}).get("schemes")
+              or []
+          )
+          if not schemes:
+              sys.stderr.write("No Xcode schemes found\n")
+              sys.exit(1)
+          preferred = os.path.splitext(os.path.basename(workspace))[0]
+          scheme = preferred if preferred in schemes else schemes[0]
+          print(scheme)
+          PY
+          )"
+          if [ -z "${SCHEME}" ]; then
+            echo "Could not detect an Xcode scheme"
+            exit 1
+          fi
+          echo "Using scheme: ${SCHEME}"
+
+          xcodebuild \
+            -workspace "${WORKSPACE}" \
+            -scheme "${SCHEME}" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package CandyPlayer.ipa
+        run: |
+          set -euo pipefail
+
+          APP_PATH=""
+          while IFS= read -r candidate; do
+            APP_PATH="${candidate}"
+            break
+          done < <(find ios/build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print)
+          if [ -z "${APP_PATH}" ]; then
+            echo "Release .app bundle was not produced"
+            find ios/build/Build/Products -maxdepth 3 -print || true
+            exit 1
+          fi
+
+          APP_NAME="$(basename "${APP_PATH}")"
+          rm -rf Payload CandyPlayer.ipa
+          mkdir -p Payload
+          cp -R "${APP_PATH}" "Payload/${APP_NAME}"
+          zip -r -y CandyPlayer.ipa Payload
+
+          if [ ! -s CandyPlayer.ipa ]; then
+            echo "CandyPlayer.ipa is missing or empty"
+            exit 1
+          fi
+
+          VERIFY_DIR="$(mktemp -d)"
+          unzip -q CandyPlayer.ipa -d "${VERIFY_DIR}"
+          INFO_PLIST=""
+          while IFS= read -r candidate; do
+            INFO_PLIST="${candidate}"
+            break
+          done < <(find "${VERIFY_DIR}/Payload" -path '*.app/Info.plist' -print)
+          if [ -z "${INFO_PLIST}" ] || [ ! -f "${INFO_PLIST}" ]; then
+            echo "CandyPlayer.ipa does not contain Payload/*.app/Info.plist"
+            unzip -l CandyPlayer.ipa || true
+            exit 1
+          fi
+
+          echo "Packaged ${APP_NAME} into CandyPlayer.ipa ($(wc -c < CandyPlayer.ipa) bytes)"
+          echo "Verified ${INFO_PLIST}"
+
+      - name: Upload CandyPlayer.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: CandyPlayer-iOS-IPA
+          path: CandyPlayer.ipa
+          retention-days: 30
+          if-no-files-found: error

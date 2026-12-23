@@ -57,6 +57,15 @@ Use **Load Demo Tracks** on the Import screen or empty Library to try three shor
 - `npm run typecheck` — run TypeScript checks
 - `npm run lint` — run ESLint
 
+## Install on iPhone (Free Sideload, No Mac)
+
+You can install a standalone CandyPlayer build on your iPhone from Windows with a free Apple ID. No Mac and no paid Apple Developer account are required.
+
+1. In GitHub, open **Actions → Build iOS IPA → Run workflow**. When the run finishes, download the **CandyPlayer-iOS-IPA** artifact and unzip it to get `CandyPlayer.ipa`.
+2. Install the IPA from Windows with **Sideloadly** (simplest 1-click USB or Wi-Fi install) or **SideStore** (refreshes the 7-day free Apple ID signature over Wi-Fi on the iPhone). AltStore also works.
+
+The workflow builds only when you run it manually, so it does not spend macOS Actions minutes on every push. Free Apple ID signatures expire after 7 days and need to be refreshed.
+
 ## Next steps: EAS cloud builds (no Mac required)
 
 When you are ready to create an installable iOS build in Expo's cloud:

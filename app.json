@@ -13,7 +13,9 @@
       "bundleIdentifier": "com.candyplayer.app",
       "infoPlist": {
         "UIViewControllerBasedStatusBarAppearance": false,
-        "UIBackgroundModes": ["audio"]
+        "UIBackgroundModes": ["audio"],
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
       }
     },
     "android": {
