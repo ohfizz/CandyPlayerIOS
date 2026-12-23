@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatBadge } from '../audio/formatBadge';
 import { useLibrary } from '../library/LibraryContext';
 import { usePlayer } from '../player/PlayerContext';
 import { colors, spacing } from '../theme';
 import type { PlaybackSpeed } from '../types';
 import { Scrubber } from './Scrubber';
 import { TrackArtwork } from './TrackArtwork';
+import { Visualizer } from './Visualizer';
 
 const SPEEDS: PlaybackSpeed[] = [0.75, 1, 1.25, 1.5, 2];
 
@@ -20,6 +22,7 @@ export function NowPlayingSheet({
   onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { isFavorite, toggleFavorite } = useLibrary();
   const {
     currentTrack,
@@ -48,7 +51,7 @@ export function NowPlayingSheet({
   }
 
   const favorite = isFavorite(currentTrack.id);
-  const repeatIcon = repeat === 'one' ? 'repeat' : 'repeat';
+  const artworkSize = Math.min(248, Math.max(188, height * 0.28));
 
   return (
     <Modal
@@ -57,7 +60,7 @@ export function NowPlayingSheet({
       presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
       onRequestClose={onClose}
     >
-      <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
+      <View style={[styles.root, { paddingTop: Math.max(insets.top, 12) }]}>
         <View style={styles.topBar}>
           <Pressable onPress={onClose} style={styles.iconBtn} accessibilityLabel="Close now playing">
             <Ionicons name="chevron-down" size={24} color={colors.text} />
@@ -71,20 +74,28 @@ export function NowPlayingSheet({
             <Ionicons
               name={favorite ? 'heart' : 'heart-outline'}
               size={22}
-              color={favorite ? colors.player : colors.text}
+              color={favorite ? colors.accent : colors.text}
             />
           </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.artWrap}>
-            <TrackArtwork seed={currentTrack.artworkSeed} size={280} radius={32} />
+            <TrackArtwork seed={currentTrack.artworkSeed} size={artworkSize} radius={28} />
           </View>
           <Text style={styles.title}>{currentTrack.title}</Text>
           <Text style={styles.artist}>
             {currentTrack.artist} · {currentTrack.album}
           </Text>
+          <View style={styles.badge}>
+            <Text style={styles.badgeLabel}>{formatBadge(currentTrack)}</Text>
+          </View>
 
+          <Visualizer playing={isPlaying} />
           <Scrubber position={position} duration={duration} onSeek={seek} />
 
           <View style={styles.controls}>
@@ -94,7 +105,7 @@ export function NowPlayingSheet({
                 toggleShuffle();
               }}
             >
-              <Ionicons name="shuffle" size={22} color={shuffle ? colors.player : colors.muted} />
+              <Ionicons name="shuffle" size={22} color={shuffle ? colors.accent : colors.muted} />
             </Pressable>
             <Pressable onPress={previous} style={styles.skip}>
               <Ionicons name="play-skip-back" size={26} color={colors.text} />
@@ -119,9 +130,9 @@ export function NowPlayingSheet({
             >
               <View>
                 <Ionicons
-                  name={repeatIcon}
+                  name="repeat"
                   size={22}
-                  color={repeat === 'off' ? colors.muted : colors.player}
+                  color={repeat === 'off' ? colors.muted : colors.accent}
                 />
                 {repeat === 'one' ? <Text style={styles.repeatOne}>1</Text> : null}
               </View>
@@ -165,10 +176,7 @@ export function NowPlayingSheet({
                     {track.artist}
                   </Text>
                 </View>
-                <Pressable
-                  onPress={() => moveInQueue(index, Math.max(0, index - 1))}
-                  hitSlop={6}
-                >
+                <Pressable onPress={() => moveInQueue(index, Math.max(0, index - 1))} hitSlop={6}>
                   <Ionicons name="chevron-up" size={16} color={colors.faint} />
                 </Pressable>
                 <Pressable
@@ -194,6 +202,9 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  scroll: {
+    flex: 1,
+  },
   topBar: {
     paddingHorizontal: spacing.lg,
     flexDirection: 'row',
@@ -215,17 +226,16 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: 32,
-    gap: 14,
+    gap: 12,
   },
   artWrap: {
     alignItems: 'center',
-    marginTop: 12,
-    marginBottom: 8,
+    marginTop: 8,
+    marginBottom: 4,
   },
   title: {
     color: colors.text,
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
     letterSpacing: -0.6,
     textAlign: 'center',
@@ -234,7 +244,21 @@ const styles = StyleSheet.create({
     color: colors.muted,
     fontSize: 15,
     textAlign: 'center',
-    marginBottom: 6,
+  },
+  badge: {
+    alignSelf: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.highlight,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  badgeLabel: {
+    color: colors.accentMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.4,
   },
   controls: {
     flexDirection: 'row',
@@ -253,7 +277,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -261,7 +285,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: -6,
     top: -4,
-    color: colors.player,
+    color: colors.accent,
     fontSize: 10,
     fontWeight: '800',
   },
@@ -282,8 +306,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   speedActive: {
-    backgroundColor: colors.player,
-    borderColor: colors.player,
+    backgroundColor: colors.accent,
+    borderColor: colors.accent,
   },
   speedLabel: {
     color: colors.muted,
@@ -312,7 +336,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   clear: {
-    color: colors.player,
+    color: colors.accent,
     fontWeight: '700',
   },
   queueRow: {
@@ -335,6 +359,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   queueActive: {
-    color: colors.player,
+    color: colors.accent,
   },
 });

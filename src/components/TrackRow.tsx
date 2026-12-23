@@ -57,7 +57,7 @@ export function TrackRow({ track, collection, onMore }: TrackRowProps) {
         <Ionicons
           name={favorite ? 'heart' : 'heart-outline'}
           size={18}
-          color={favorite ? colors.player : colors.faint}
+          color={favorite ? colors.accent : colors.faint}
         />
       </Pressable>
       {onMore ? (
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   rowActive: {
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     borderRadius: 16,
   },
   playTarget: {
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   titleActive: {
-    color: colors.player,
+    color: colors.accent,
   },
   meta: {
     color: colors.muted,

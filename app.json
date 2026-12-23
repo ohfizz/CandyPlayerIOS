@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "scheme": "candyplayer",
-    "backgroundColor": "#0B0A10",
+    "backgroundColor": "#08080A",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.candyplayer.app",
@@ -18,7 +18,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0B0A10",
+        "backgroundColor": "#08080A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0B0A10",
+          "backgroundColor": "#08080A",
           "image": "./assets/splash-icon.png",
           "imageWidth": 180
         }

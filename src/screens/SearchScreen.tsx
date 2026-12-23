@@ -64,7 +64,7 @@ export function SearchScreen({
                     onPress={() => onOpenPlaylist(playlist.id)}
                     style={styles.playlistHit}
                   >
-                    <Ionicons name="albums" size={16} color={colors.playerBright} />
+                    <Ionicons name="albums" size={16} color={colors.accent} />
                     <Text style={styles.playlistName}>{playlist.name}</Text>
                   </Pressable>
                 ))}

@@ -1,7 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
-
-import { paletteFromIndex, paletteFromSeed } from '../audio/artwork';
 
 type TrackArtworkProps = {
   seed: string;
@@ -10,17 +9,16 @@ type TrackArtworkProps = {
   paletteIndex?: number;
 };
 
-export function TrackArtwork({ seed, size = 48, radius = 14, paletteIndex }: TrackArtworkProps) {
-  const palette = paletteIndex == null ? paletteFromSeed(seed) : paletteFromIndex(paletteIndex);
-
+export function TrackArtwork({ size = 48, radius = 14 }: TrackArtworkProps) {
   return (
     <View style={[styles.wrap, { width: size, height: size, borderRadius: radius }]}>
       <LinearGradient
-        colors={[palette.from, palette.via, palette.to]}
+        colors={['#2A2A32', '#16161C', '#0E0E11']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
+      <Ionicons name="musical-note" size={Math.max(14, size * 0.34)} color="rgba(255,255,255,0.72)" />
     </View>
   );
 }
@@ -28,6 +26,10 @@ export function TrackArtwork({ seed, size = 48, radius = 14, paletteIndex }: Tra
 const styles = StyleSheet.create({
   wrap: {
     overflow: 'hidden',
-    backgroundColor: '#16161F',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#141418',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
   },
 });

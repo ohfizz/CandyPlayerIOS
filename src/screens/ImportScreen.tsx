@@ -135,7 +135,7 @@ export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps)
 
         {busy ? (
           <View style={styles.status}>
-            <ActivityIndicator color={colors.player} />
+            <ActivityIndicator color={colors.accent} />
             <Text style={styles.statusText}>{busyLabel}</Text>
           </View>
         ) : null}
@@ -231,7 +231,7 @@ function OptionCard({
       <View style={styles.card}>
         <View style={styles.cardInner}>
           <View style={styles.iconWrap}>
-            <Ionicons name={icon} size={22} color={colors.player} />
+            <Ionicons name={icon} size={22} color={colors.accent} />
           </View>
           <View style={styles.cardCopy}>
             <Text style={styles.cardTitle}>{title}</Text>
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     marginTop: spacing.xl,
-    color: colors.player,
+    color: colors.accentMuted,
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 1.1,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 16,
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   },
   success: {
     marginTop: spacing.lg,
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     borderRadius: radii.lg,
     padding: spacing.md,
     gap: spacing.sm,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     minHeight: 48,
     borderRadius: radii.pill,
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

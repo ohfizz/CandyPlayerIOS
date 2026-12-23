@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   manageLabel: {
-    color: colors.playerBright,
+    color: colors.accent,
     fontWeight: '700',
   },
   empty: {

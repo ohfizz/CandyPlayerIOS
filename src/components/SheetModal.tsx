@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   primary: {
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
   },
   secondary: {
     backgroundColor: colors.surface,

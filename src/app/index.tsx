@@ -12,7 +12,7 @@ export default function IndexRoute() {
   if (!hydrated) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.player} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }

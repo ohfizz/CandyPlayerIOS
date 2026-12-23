@@ -36,7 +36,7 @@ export function FavoritesScreen({ bottomInset }: { bottomInset: number }) {
 
       {favorites.length === 0 ? (
         <View style={styles.empty}>
-          <Ionicons name="heart-outline" size={36} color={colors.player} />
+          <Ionicons name="heart-outline" size={36} color={colors.accent} />
           <Text style={styles.emptyTitle}>No favorites yet</Text>
           <Text style={styles.emptyBody}>Tap the heart on any song to keep it close.</Text>
         </View>

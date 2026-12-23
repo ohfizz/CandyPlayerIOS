@@ -25,13 +25,13 @@ type BubbleSpec = {
 };
 
 const BUBBLES: BubbleSpec[] = [
-  { x: -132, y: -96, size: 28, color: colors.player },
+  { x: -132, y: -96, size: 28, color: '#E8EAEE' },
   { x: 136, y: -84, size: 18, color: '#FFFFFF' },
-  { x: -118, y: 92, size: 16, color: '#FF8AC4' },
-  { x: 124, y: 98, size: 30, color: colors.player },
+  { x: -118, y: 92, size: 16, color: '#A1A6B3' },
+  { x: 124, y: 98, size: 30, color: '#E8EAEE' },
   { x: -22, y: -128, size: 14, color: '#FFFFFF' },
-  { x: 28, y: 132, size: 22, color: '#FF8AC4' },
-  { x: -156, y: 6, size: 13, color: colors.player },
+  { x: 28, y: 132, size: 22, color: '#A1A6B3' },
+  { x: -156, y: 6, size: 13, color: '#E8EAEE' },
   { x: 158, y: 10, size: 16, color: '#FFFFFF' },
 ];
 
@@ -394,6 +394,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: '50%',
     top: '50%',
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
   },
 });

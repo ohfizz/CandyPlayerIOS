@@ -7,7 +7,7 @@ const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 export function Equalizer({
   playing,
-  color = colors.player,
+  color = colors.accent,
   size = 14,
 }: {
   playing: boolean;

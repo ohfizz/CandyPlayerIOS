@@ -18,7 +18,7 @@ const theme = {
     background: colors.background,
     card: colors.background,
     border: colors.border,
-    primary: colors.player,
+    primary: colors.accent,
     text: colors.text,
   },
 };

@@ -142,7 +142,7 @@ function Option({
 }) {
   return (
     <Pressable onPress={onPress} style={styles.option}>
-      <Ionicons name={icon} size={18} color={danger ? colors.danger : colors.player} />
+      <Ionicons name={icon} size={18} color={danger ? colors.danger : colors.accent} />
       <Text style={[styles.optionLabel, danger && { color: colors.danger }]}>{label}</Text>
     </Pressable>
   );
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     minHeight: 48,
     borderRadius: 999,
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

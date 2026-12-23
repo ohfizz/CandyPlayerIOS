@@ -1,10 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs, TabList, TabSlot, TabTrigger } from 'expo-router/ui';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MiniPlayer } from '../../components/MiniPlayer';
-import { usePlayer } from '../../player/PlayerContext';
+import { MiniPlayerDock } from '../../components/MiniPlayerDock';
 import { colors, layout } from '../../theme';
 
 const TABS = [
@@ -16,19 +15,11 @@ const TABS = [
 
 export default function WebTabsLayout() {
   const insets = useSafeAreaInsets();
-  const { currentTrack } = usePlayer();
 
   return (
     <Tabs style={styles.root}>
       <TabSlot />
-      {currentTrack ? (
-        <View
-          pointerEvents="box-none"
-          style={[styles.mini, { bottom: layout.tabBarHeight + Math.max(insets.bottom, 8) + 10 }]}
-        >
-          <MiniPlayer />
-        </View>
-      ) : null}
+      <MiniPlayerDock />
       <TabList style={[styles.tabList, { paddingBottom: Math.max(insets.bottom, 8), height: layout.tabBarHeight + Math.max(insets.bottom, 8) }]}>
         {TABS.map((tab) => (
           <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
@@ -52,7 +43,7 @@ function WebTab({
 }) {
   return (
     <Pressable {...props} style={styles.tab} accessibilityRole="tab" accessibilityLabel={label}>
-      <Ionicons name={icon} size={18} color={isFocused ? colors.player : colors.faint} />
+      <Ionicons name={icon} size={18} color={isFocused ? colors.text : colors.faint} />
       <Text style={[styles.label, isFocused && styles.labelActive]}>{label}</Text>
     </Pressable>
   );
@@ -62,11 +53,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  mini: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
   },
   tabList: {
     position: 'absolute',

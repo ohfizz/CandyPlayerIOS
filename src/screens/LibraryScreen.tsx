@@ -89,7 +89,7 @@ export function LibraryScreen({
       {tracks.length === 0 ? (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}>
-            <Ionicons name="musical-notes" size={34} color={colors.player} />
+            <Ionicons name="musical-notes" size={34} color={colors.accent} />
           </View>
           <Text style={styles.emptyTitle}>No songs yet</Text>
           <Text style={styles.emptyBody}>
@@ -176,7 +176,7 @@ export function LibraryScreen({
               ListHeaderComponent={
                 group ? (
                   <Pressable onPress={() => setGroup(null)} style={styles.backGroup}>
-                    <Ionicons name="chevron-back" size={16} color={colors.player} />
+                    <Ionicons name="chevron-back" size={16} color={colors.accent} />
                     <Text style={styles.backGroupLabel}>{group}</Text>
                   </Pressable>
                 ) : (
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sortOptionActive: {
-    color: colors.player,
+    color: colors.accent,
   },
   chipsScroll: {
     flexGrow: 0,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     height: 2,
     borderRadius: 2,
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
   },
   count: {
     color: colors.faint,
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
   },
   demoLink: {
     marginTop: 8,
-    color: colors.player,
+    color: colors.accent,
     fontWeight: '700',
     fontSize: 15,
   },
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   backGroupLabel: {
-    color: colors.player,
+    color: colors.accent,
     fontWeight: '700',
   },
 });
