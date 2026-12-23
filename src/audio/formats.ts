@@ -40,6 +40,29 @@ export function titleFromFileName(fileName: string): string {
   return fileName.replace(/\.[^/.]+$/, '').trim() || fileName;
 }
 
+export function parseFileMetadata(fileName: string): {
+  title: string;
+  artist: string;
+  album: string;
+} {
+  const base = titleFromFileName(fileName).replace(/^\d+[\s._-]+/, '').trim();
+  const dashed = base.split(/\s+[-–—]\s+/);
+
+  if (dashed.length >= 2) {
+    return {
+      artist: dashed[0].trim() || 'Unknown Artist',
+      title: dashed.slice(1).join(' - ').trim() || base,
+      album: 'Unknown Album',
+    };
+  }
+
+  return {
+    title: base || fileName,
+    artist: 'Unknown Artist',
+    album: 'Unknown Album',
+  };
+}
+
 export function formatFromFileName(fileName: string, mimeType?: string | null): string {
   const extension = extensionFromName(fileName);
   if (extension) {
@@ -66,7 +89,21 @@ export function formatBytes(size: number | null): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+export function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return '0:00';
+  }
+  const total = Math.floor(seconds);
+  const minutes = Math.floor(total / 60);
+  const remainder = total % 60;
+  return `${minutes}:${remainder.toString().padStart(2, '0')}`;
+}
+
 export function sanitizeFileName(fileName: string): string {
   const cleaned = fileName.replace(/[^\w.\- ()[\]]+/g, '_').trim();
   return cleaned || 'track';
+}
+
+export function createId(prefix = 'id'): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }

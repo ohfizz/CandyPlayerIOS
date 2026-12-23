@@ -24,7 +24,7 @@ type ModalState =
   | null;
 
 export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps) {
-  const { tracks, addTracks } = useLibrary();
+  const { tracks, addTracks, loadDemoLibrary } = useLibrary();
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   const [lastAdded, setLastAdded] = useState(0);
   const [modal, setModal] = useState<ModalState>(null);
@@ -101,11 +101,41 @@ export function ImportScreen({ variant, onSkip, onContinue }: ImportScreenProps)
               setModal({ kind: 'wifi' });
             }}
           />
+          <OptionCard
+            icon="sparkles"
+            title="Load Demo Tracks"
+            body="Add three short candy-colored songs so you can try playback immediately."
+            disabled={busy}
+            onPress={() => {
+              void (async () => {
+                if (busy) {
+                  return;
+                }
+                setBusyLabel('Preparing demo tracks…');
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                try {
+                  const added = await loadDemoLibrary();
+                  if (added === 0) {
+                    setModal({
+                      kind: 'message',
+                      title: 'Demo tracks ready',
+                      body: 'The demo songs are already in your library.',
+                    });
+                  } else {
+                    setLastAdded(added);
+                    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                  }
+                } finally {
+                  setBusyLabel(null);
+                }
+              })();
+            }}
+          />
         </View>
 
         {busy ? (
           <View style={styles.status}>
-            <ActivityIndicator color={colors.player} />
+            <ActivityIndicator color={colors.accent} />
             <Text style={styles.statusText}>{busyLabel}</Text>
           </View>
         ) : null}
@@ -197,16 +227,19 @@ function OptionCard({
       accessibilityLabel={title}
       disabled={disabled}
       onPress={onPress}
-      style={styles.card}
     >
-      <View style={styles.iconWrap}>
-        <Ionicons name={icon} size={22} color={colors.player} />
+      <View style={styles.card}>
+        <View style={styles.cardInner}>
+          <View style={styles.iconWrap}>
+            <Ionicons name={icon} size={22} color={colors.accent} />
+          </View>
+          <View style={styles.cardCopy}>
+            <Text style={styles.cardTitle}>{title}</Text>
+            <Text style={styles.cardBody}>{body}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+        </View>
       </View>
-      <View style={styles.cardCopy}>
-        <Text style={styles.cardTitle}>{title}</Text>
-        <Text style={styles.cardBody}>{body}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.faint} />
     </PressableScale>
   );
 }
@@ -226,7 +259,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     marginTop: spacing.xl,
-    color: colors.player,
+    color: colors.accentMuted,
     fontSize: 13,
     fontWeight: '700',
     letterSpacing: 1.1,
@@ -250,20 +283,22 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  cardInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
     padding: spacing.md,
   },
   iconWrap: {
     width: 46,
     height: 46,
     borderRadius: 16,
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -293,7 +328,7 @@ const styles = StyleSheet.create({
   },
   success: {
     marginTop: spacing.lg,
-    backgroundColor: colors.playerSoft,
+    backgroundColor: colors.highlight,
     borderRadius: radii.lg,
     padding: spacing.md,
     gap: spacing.sm,
@@ -312,7 +347,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     minHeight: 48,
     borderRadius: radii.pill,
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -14,9 +14,9 @@ type SheetAction = {
 type SheetModalProps = {
   visible: boolean;
   title: string;
-  body: string;
+  body?: string;
   onClose: () => void;
-  actions: SheetAction[];
+  actions?: SheetAction[];
   children?: ReactNode;
 };
 
@@ -25,7 +25,7 @@ export function SheetModal({
   title,
   body,
   onClose,
-  actions,
+  actions = [],
   children,
 }: SheetModalProps) {
   const insets = useSafeAreaInsets();
@@ -37,30 +37,32 @@ export function SheetModal({
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
-          <Text style={styles.body}>{body}</Text>
+          {body ? <Text style={styles.body}>{body}</Text> : null}
           {children}
-          <View style={styles.actions}>
-            {actions.map((action) => (
-              <PressableScale
-                key={action.label}
-                accessibilityRole="button"
-                onPress={action.onPress}
-                style={[
-                  styles.action,
-                  action.tone === 'secondary' ? styles.secondary : styles.primary,
-                ]}
-              >
-                <Text
+          {actions.length > 0 ? (
+            <View style={styles.actions}>
+              {actions.map((action) => (
+                <PressableScale
+                  key={action.label}
+                  accessibilityRole="button"
+                  onPress={action.onPress}
                   style={[
-                    styles.actionLabel,
-                    action.tone === 'secondary' ? styles.secondaryLabel : styles.primaryLabel,
+                    styles.action,
+                    action.tone === 'secondary' ? styles.secondary : styles.primary,
                   ]}
                 >
-                  {action.label}
-                </Text>
-              </PressableScale>
-            ))}
-          </View>
+                  <Text
+                    style={[
+                      styles.actionLabel,
+                      action.tone === 'secondary' ? styles.secondaryLabel : styles.primaryLabel,
+                    ]}
+                  >
+                    {action.label}
+                  </Text>
+                </PressableScale>
+              ))}
+            </View>
+          ) : null}
         </View>
       </View>
     </Modal>
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   primary: {
-    backgroundColor: colors.player,
+    backgroundColor: colors.accent,
   },
   secondary: {
     backgroundColor: colors.surface,
