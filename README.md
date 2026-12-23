@@ -1,8 +1,8 @@
 # CandyPlayer
 
-iPhone music player built with React Native, Expo, and TypeScript.
+Offline iPhone music player built with React Native, Expo, and TypeScript. CandyPlayer does not use accounts or sign-in.
 
-This repository is the starter project. The first screen shows the CandyPlayer logo on a dark background. Playback, library, and player controls come later.
+The app opens on the CandyPlayer loading screen, plays a bubbly reveal animation, then offers ways to import music. You can skip that step and go straight to the library.
 
 ## Requirements
 
@@ -31,6 +31,13 @@ npm start
 
 This project uses Expo SDK 58 so it works with the Expo Go version currently available on the App Store.
 
+## Importing music
+
+- **Import Audio Files** opens the system picker for MP3, M4A, WAV, FLAC, and other audio files in Files or iCloud Drive.
+- **Import a Folder** scans a folder for songs.
+- **Wi-Fi Transfer** explains the current options for getting songs onto the phone.
+- **Skip for now** opens the library without importing.
+
 ## Scripts
 
 - `npm start` — start the Expo development server
@@ -54,4 +61,4 @@ EAS Build runs in the cloud, so a Mac is not required. Apple Developer Program m
 
 ## Project status
 
-Starter setup only. Music player features will be added next.
+Splash, import onboarding, and a minimal library shell are in place. Playback controls come later.
